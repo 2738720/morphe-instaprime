@@ -27,6 +27,7 @@ jobs:
           CIPHER_TABLE: ${{ secrets.CIPHER_TABLE }}
         run: |
           test -n "$CIPHER_TABLE" || { echo "CIPHER_TABLE secret is not set"; exit 1; }
+          mkdir -p patches/src/main/resources
           printf '%s\n' "$CIPHER_TABLE" > patches/src/main/resources/cipher-table.txt
 
       - name: Build patch bundle
