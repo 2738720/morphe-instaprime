@@ -34,7 +34,9 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN }}
-        run: ./gradlew buildAndroid --no-daemon
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then export BUNDLE_VERSION="${GITHUB_REF_NAME#v}"; fi
+          ./gradlew buildAndroid --no-daemon
 
       - name: Sign patch bundle
         env:
