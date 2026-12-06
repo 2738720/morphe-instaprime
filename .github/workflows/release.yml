@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          cp patches/build/libs/patches.mpp "patches-${VERSION}.mpp"
+          cp "$(ls patches/build/libs/*.mpp | head -n1)" "patches-${VERSION}.mpp"
           gh release create "$GITHUB_REF_NAME" "patches-${VERSION}.mpp" \
             --title "$GITHUB_REF_NAME" --notes "Signed patch bundle for InstaPrime V8.1 (451.0.0.53.80)." \
             || gh release upload "$GITHUB_REF_NAME" "patches-${VERSION}.mpp" --clobber
