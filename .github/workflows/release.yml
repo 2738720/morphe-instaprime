@@ -36,12 +36,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN }}
         run: ./gradlew buildAndroid --no-daemon
 
-      - name: Generate patch list
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GPR_TOKEN }}
-        run: ./gradlew generatePatchesList --no-daemon
-
       - name: Sign patch bundle
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
