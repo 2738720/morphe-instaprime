@@ -1,0 +1,21 @@
+# Build outputs
+build/
+.gradle/
+.kotlin/
+*.class
+
+# Artifacts that must never be committed
+*.apk
+*.mpp
+*.keystore
+*.jks
+work/
+reference/
+local.properties
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
