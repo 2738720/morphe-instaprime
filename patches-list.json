@@ -17,7 +17,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
-            { "version": "451.0.0.53.80", "versionCodes": null, "isExperimental": false, "minSdk": null, "description": null }
+            {
+              "version": "451.0.0.53.80",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
           ]
         }
       ],
@@ -38,7 +44,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
-            { "version": "451.0.0.53.80", "versionCodes": null, "isExperimental": false, "minSdk": null, "description": null }
+            {
+              "version": "451.0.0.53.80",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
           ]
         }
       ],
@@ -59,7 +71,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
-            { "version": "451.0.0.53.80", "versionCodes": null, "isExperimental": false, "minSdk": null, "description": null }
+            {
+              "version": "451.0.0.53.80",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
           ]
         }
       ],
@@ -80,7 +98,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
-            { "version": "451.0.0.53.80", "versionCodes": null, "isExperimental": false, "minSdk": null, "description": null }
+            {
+              "version": "451.0.0.53.80",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
           ]
         }
       ],
@@ -101,7 +125,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
-            { "version": "451.0.0.53.80", "versionCodes": null, "isExperimental": false, "minSdk": null, "description": null }
+            {
+              "version": "451.0.0.53.80",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
           ]
         }
       ],
