@@ -13,6 +13,7 @@
  */
 package app.morphe.patches.instaprime.core
 
+import app.morphe.patcher.patch.PatchException
 import org.jf.baksmali.Baksmali
 import org.jf.baksmali.BaksmaliOptions
 import org.jf.dexlib2.Opcodes
@@ -134,6 +135,11 @@ internal fun editDex(dex: ByteArray, edits: List<MethodEdit>): ByteArray {
 
 /** Applies [edits] to core [index] inside the APK's assets: decrypt, edit, re-encrypt, write back. */
 internal fun patchCore(assetFile: File, index: Int, edits: List<MethodEdit>) {
+    if (!assetFile.isFile) {
+        throw PatchException(
+            "This APK has no ${assetFile.name}. Use the arm64-v8a InstaPrime $INSTAPRIME_CORE_VERSION build (not the 32-bit armeabi-v7a one).",
+        )
+    }
     val dex = decryptCore(assetFile.readBytes(), index)
     val newDex = editDex(dex, edits)
     assetFile.writeBytes(encryptCore(newDex, index))

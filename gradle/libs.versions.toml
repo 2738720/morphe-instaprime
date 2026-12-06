@@ -1,6 +1,6 @@
 [versions]
 morphe-patcher = "1.14.1"
-morphe-patches-library = "1.6.0"
+morphe-patches-library = "2.3.3"
 annotation = "1.9.1"
 appcompat = "1.7.1"
 media3 = "1.11.0"
