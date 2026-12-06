@@ -14,7 +14,7 @@ patches {
 
 dependencies {
     implementation(libs.morphe.patches.library)
-    implementation("org.smali:smali:2.5.2")
-    implementation("org.smali:baksmali:2.5.2")
-    implementation("com.google.guava:guava:27.1-jre")
+    compileOnly("org.smali:smali:2.5.2")
+    compileOnly("org.smali:baksmali:2.5.2")
+    compileOnly("com.google.guava:guava:27.1-jre")
 }
