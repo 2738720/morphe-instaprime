@@ -42,8 +42,9 @@ not re-run for every release.
 
 ## Install
 
-1. Get the official InstaPrime V8.1 Clone APK (`InstaPrime V8.1 64bit (Stable) Clone.apk`) and check its
-   SHA-256 matches the value above.
+1. Get the **arm64-v8a** InstaPrime V8.1 Clone APK (`InstaPrime V8.1 64bit (Stable) Clone.apk`, 179,911,057 bytes)
+   and check its SHA-256 matches the value above. **Do not use the 32-bit (armeabi-v7a) build** that some sites list
+   first, such as Uptodown. It has the same version name but a different file, and these patches refuse it with an error.
 2. In [Morphe Manager](https://morphe.software), add this patch source:
    <https://morphe.software/add-source?github=2738720/morphe-instaprime>
 3. Select the APK, choose the patches you want, and patch.
