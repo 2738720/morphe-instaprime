@@ -1,6 +1,6 @@
 {
   "NOTE": "Version is rewritten by the release workflow. Patch entries are maintained by hand.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "patches": [
     {
       "name": "Unlock Premium",
