@@ -53,5 +53,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" patches/build/libs/patches.mpp \
-            --title "$GITHUB_REF_NAME" --notes "Signed patch bundle for InstaPrime V8.1 (451.0.0.53.80)."
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp patches/build/libs/patches.mpp "patches-${VERSION}.mpp"
+          gh release create "$GITHUB_REF_NAME" "patches-${VERSION}.mpp" \
+            --title "$GITHUB_REF_NAME" --notes "Signed patch bundle for InstaPrime V8.1 (451.0.0.53.80)." \
+            || gh release upload "$GITHUB_REF_NAME" "patches-${VERSION}.mpp" --clobber
+
+      - name: Write bundle metadata
+        if: always() && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cat > patches-bundle.json <<EOF
+          {
+            "created_at": "$(date -u +%Y-%m-%dT%H:%M:%S)",
+            "description": "Signed patch bundle for InstaPrime V8.1 (451.0.0.53.80).",
+            "download_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/patches-${VERSION}.mpp",
+            "signature_download_url": "",
+            "version": "${VERSION}"
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add patches-bundle.json
+          git commit -m "chore: update bundle metadata for ${GITHUB_REF_NAME}"
+          git push origin HEAD:master
