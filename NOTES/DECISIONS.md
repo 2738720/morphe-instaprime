@@ -82,3 +82,9 @@ Morphe API: `val x by booleanOption(key, default, title, description, required)`
 
 ## D6. Licence and attribution
 GPLv3. Reference code derives from ReVanced/Morphe, Wagg13, hxreborn and HushGram. Credit each in NOTICE and in file headers where code is ported.
+
+## D8. Patch packaging status (2026-12-06)
+- Cipher table solved and verified (24/24). Patch-time decrypt/edit/re-encrypt implemented in patches/src/main/kotlin/app/morphe/patches/instaprime/core/InstaPrimeCore.kt.
+- Bundle builds. Guava is relocated inside the bundle (shadowJar is the main jar; plain jar disabled).
+- BLOCKER: Morphe CLI 2.6.3 fails loading the bundle: IllegalAccessError in com.reandroid.archive (ARSCLib). Our bundled smali/baksmali 2.5.2 pull in dexlib2/util/ARSCLib copies that clash with the host's (MorpheApp smali fork d92701d947 and ARSCLib). Fix options: (a) exclude host-provided jars from shadowJar and build against the host's MorpheApp smali fork (requires its baksmali, not present in the host), (b) write a small baksmali-free disassembler/assembler on top of the host's dexlib2, (c) bundle everything under relocated packages (org.jf and com.reandroid) with shadow relocate.
+

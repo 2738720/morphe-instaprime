@@ -1,3 +1,9 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
+plugins {
+    alias(libs.plugins.shadow)
+}
+
 group = "app.morphe"
 
 patches {
@@ -16,4 +22,20 @@ dependencies {
     implementation(libs.morphe.patches.library)
     implementation("org.smali:smali:2.5.2")
     implementation("org.smali:baksmali:2.5.2")
+    implementation("com.google.guava:guava:27.1-jre")
+}
+
+// The Morphe host has no usable Guava (no Range), and the build's classpath already has one.
+// Ship a relocated Guava inside the bundle jar, and make the shadow jar the bundle's main jar.
+tasks.named<Jar>("jar") {
+    enabled = false
+}
+
+tasks.named<ShadowJar>("shadowJar") {
+    archiveClassifier.set("")
+    relocate("com.google.common", "app.morphe.instaprime.shaded.guava")
+}
+
+tasks.named("buildAndroid") {
+    dependsOn("shadowJar")
 }
