@@ -18,21 +18,29 @@ patches {
     }
 }
 
-dependencies {
-    implementation(libs.morphe.patches.library)
-    implementation("org.smali:smali:2.5.2")
-    implementation("org.smali:baksmali:2.5.2")
-    implementation("com.google.guava:guava:27.1-jre")
+// Libraries that only this bundle needs. They are shaded (relocated) into the bundle jar,
+// so they cannot clash with the copies the Morphe host already ships.
+val bundled: Configuration by configurations.creating
+
+configurations.named("implementation") {
+    extendsFrom(bundled)
 }
 
-// The Morphe host has no usable Guava (no Range), and the build's classpath already has one.
-// Ship a relocated Guava inside the bundle jar, and make the shadow jar the bundle's main jar.
+dependencies {
+    implementation(libs.morphe.patches.library)
+    bundled("org.smali:smali:2.5.2")
+    bundled("org.smali:baksmali:2.5.2")
+    bundled("com.google.guava:guava:27.1-jre")
+}
+
 tasks.named<Jar>("jar") {
     enabled = false
 }
 
 tasks.named<ShadowJar>("shadowJar") {
     archiveClassifier.set("")
+    configurations = listOf(bundled)
+    relocate("org.jf", "app.morphe.instaprime.shaded.org.jf")
     relocate("com.google.common", "app.morphe.instaprime.shaded.guava")
 }
 

@@ -88,3 +88,10 @@ GPLv3. Reference code derives from ReVanced/Morphe, Wagg13, hxreborn and HushGra
 - Bundle builds. Guava is relocated inside the bundle (shadowJar is the main jar; plain jar disabled).
 - BLOCKER: Morphe CLI 2.6.3 fails loading the bundle: IllegalAccessError in com.reandroid.archive (ARSCLib). Our bundled smali/baksmali 2.5.2 pull in dexlib2/util/ARSCLib copies that clash with the host's (MorpheApp smali fork d92701d947 and ARSCLib). Fix options: (a) exclude host-provided jars from shadowJar and build against the host's MorpheApp smali fork (requires its baksmali, not present in the host), (b) write a small baksmali-free disassembler/assembler on top of the host's dexlib2, (c) bundle everything under relocated packages (org.jf and com.reandroid) with shadow relocate.
 
+
+## D8 update (2026-12-06): packaging RESOLVED
+- Bundle now shades only org.jf (smali/baksmali) and Guava, via a dedicated 'bundled' configuration. Host-provided libraries are not bundled.
+- Morphe CLI 2.6.3 applies all four patches to the V8.1 base APK in ~87 s (exit 0): Unlock Premium, Disable analytics and trackers, Disable ads, Disable update check.
+- Output verified by decrypting the patched assets: core_23 contains the premium edit; sizes match the verified manual build.
+- Launch check: patched build (debug-signed) installs and reaches the login screen with no fatal errors in logcat. Premium state and ad/tracker blocking not re-verified in this build (needs login; analytics and ads are partial).
+
