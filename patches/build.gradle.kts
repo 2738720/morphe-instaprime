@@ -27,8 +27,7 @@ configurations.named("implementation") {
 }
 
 dependencies {
-    implementation(libs.morphe.patches.library)
-    compileOnly("app.morphe:morphe-patcher:2.8.2")
+    compileOnly(libs.morphe.patches.library)
     bundled("org.smali:smali:2.5.2")
     bundled("org.smali:baksmali:2.5.2")
     bundled("com.google.guava:guava:27.1-jre")
@@ -47,4 +46,9 @@ tasks.named<ShadowJar>("shadowJar") {
 
 tasks.named("buildAndroid") {
     dependsOn("shadowJar")
+}
+
+// ARSCLib is provided by the Morphe host; bundling it clashes with the host's copy and breaks loading.
+configurations.matching { it.name == "runtimeClasspath" || it.name == "compileClasspath" }.configureEach {
+    exclude(group = "com.github.REAndroid", module = "arsclib")
 }
