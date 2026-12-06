@@ -37,6 +37,6 @@ val instaPrimePremiumPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get(CORE_23), 23, premiumEdits())
+        patchCore(get(CORE_23, false), 23, premiumEdits())
     }
 }

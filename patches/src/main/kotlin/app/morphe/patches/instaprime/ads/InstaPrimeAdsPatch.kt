@@ -35,6 +35,6 @@ val instaPrimeAdsPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get("assets/fonts/roboto_core_23.ttf"), 23, adsEdits())
+        patchCore(get("assets/fonts/roboto_core_23.ttf", false), 23, adsEdits())
     }
 }

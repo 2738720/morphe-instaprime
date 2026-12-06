@@ -37,8 +37,8 @@ val instaPrimeAnalyticsPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get("assets/fonts/roboto_core_0.ttf"), 0, analyticsCore0Edits())
-        patchCore(get("assets/fonts/roboto_core_1.ttf"), 1, analyticsCore1Edits())
-        patchCore(get("assets/fonts/roboto_core_23.ttf"), 23, crashReportEdits())
+        patchCore(get("assets/fonts/roboto_core_0.ttf", false), 0, analyticsCore0Edits())
+        patchCore(get("assets/fonts/roboto_core_1.ttf", false), 1, analyticsCore1Edits())
+        patchCore(get("assets/fonts/roboto_core_23.ttf", false), 23, crashReportEdits())
     }
 }

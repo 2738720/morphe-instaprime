@@ -28,6 +28,7 @@ configurations.named("implementation") {
 
 dependencies {
     implementation(libs.morphe.patches.library)
+    compileOnly("app.morphe:morphe-patcher:2.8.2")
     bundled("org.smali:smali:2.5.2")
     bundled("org.smali:baksmali:2.5.2")
     bundled("com.google.guava:guava:27.1-jre")
