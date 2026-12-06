@@ -94,6 +94,16 @@ Not yet grepped on V8.1 decoded tree. Planned: `isPremium`, `isPro`, `subscripti
 
 Not yet determined. Reference README states: "Premium is a local flag. Features the InstaPrime server validates (for example "View blocked profile" & "OCR Image") remain unavailable." Use this as a prior until Phase 4 verifies it.
 
+## Cipher table: RESOLVED (2026-12-06)
+
+- Full 32-byte TABLE recovered. **Stored outside the repo** at `C:\Users\Ovi\tools\cipher-table.txt`. It is app key material; do not commit it.
+- Method: the zlib stream ends with an Adler-32 of the uncompressed dex, which is known. Those four trailer bytes per asset give table entries for their residues. All 32 residues were covered by the 24 cores with zero conflicts (`scripts/` tool: `trailer.java` in `C:\Users\Ovi\tools`).
+- Verified: decrypting all 24 `roboto_core_N.ttf` with this table and inflating gives the exact dex, byte for byte (24/24).
+- Encrypt side verified: re-encrypting `core_23` (zlib level 9, `LE32 ‖ zlib`, XOR with the same key stream) round-trips, and the phone's native loader accepted the re-encrypted asset (it rebuilt `core_23.dex` at 3,883,124 B, app running, no crash).
+- Consequence: a patch can decrypt the user's own APK at patch time, edit the cores, re-encrypt them and write the assets back. No decrypted app code is shipped and no hook is needed.
+
+## Blockers (historical, resolved above)
+
 ## Blockers
 
 1. **Core decryption table: ESCALATED.** `TABLE[32]` is needed to read our own `roboto_core_23`. Not in the repo. Static attempt with `scripts/decrypt.java`:

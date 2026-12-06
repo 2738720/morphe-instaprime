@@ -14,4 +14,6 @@ patches {
 
 dependencies {
     implementation(libs.morphe.patches.library)
+    implementation("org.smali:smali:2.5.2")
+    implementation("org.smali:baksmali:2.5.2")
 }

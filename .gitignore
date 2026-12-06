@@ -19,3 +19,6 @@ local.properties
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Cipher table (app key material): supplied at build time, never committed
+patches/src/main/resources/cipher-table.txt
