@@ -4,26 +4,21 @@
  */
 package app.morphe.patches.instaprime.ads
 
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patches.instaprime.core.INSTAPRIME_CORE_VERSION
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patches.instaprime.core.adsEdits
+import app.morphe.patches.instaprime.core.arm64Availability
+import app.morphe.patches.instaprime.core.instaPrimeCompatibility
 import app.morphe.patches.instaprime.core.patchCore
 
 @Suppress("unused")
-val instaPrimeAdsPatch = resourcePatch(
+val instaPrimeAdsPatch = patch(
     name = "Disable ads",
     description = "Turns on InstaPrime's ad-free flag and skips the ad SDK initialiser. Third-party ad SDKs may still contact their servers.",
 ) {
-    compatibleWith(
-        Compatibility(
-            name = "InstaPrime",
-            packageName = "com.instaprime.android",
-            targets = listOf(AppTarget(version = INSTAPRIME_CORE_VERSION)),
-        ),
-    )
+    compatibleWith(instaPrimeCompatibility())
+    availability(arm64Availability())
 
     val enabled by booleanOption(
         key = "disableAds",
@@ -35,6 +30,6 @@ val instaPrimeAdsPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get("assets/fonts/roboto_core_23.ttf", false), 23, adsEdits())
+        patchCore(resourceFile("assets/fonts/roboto_core_23.ttf"), 23, adsEdits())
     }
 }

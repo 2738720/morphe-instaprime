@@ -4,28 +4,23 @@
  */
 package app.morphe.patches.instaprime.analytics
 
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patches.instaprime.core.INSTAPRIME_CORE_VERSION
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patches.instaprime.core.analyticsCore0Edits
 import app.morphe.patches.instaprime.core.analyticsCore1Edits
+import app.morphe.patches.instaprime.core.arm64Availability
 import app.morphe.patches.instaprime.core.crashReportEdits
+import app.morphe.patches.instaprime.core.instaPrimeCompatibility
 import app.morphe.patches.instaprime.core.patchCore
 
 @Suppress("unused")
-val instaPrimeAnalyticsPatch = resourcePatch(
+val instaPrimeAnalyticsPatch = patch(
     name = "Disable analytics and trackers",
     description = "Stops Instagram's analytics uploads and InstaPrime's crash reporting. Third-party SDK trackers are NOT covered yet.",
 ) {
-    compatibleWith(
-        Compatibility(
-            name = "InstaPrime",
-            packageName = "com.instaprime.android",
-            targets = listOf(AppTarget(version = INSTAPRIME_CORE_VERSION)),
-        ),
-    )
+    compatibleWith(instaPrimeCompatibility())
+    availability(arm64Availability())
 
     val enabled by booleanOption(
         key = "disableAnalytics",
@@ -37,8 +32,8 @@ val instaPrimeAnalyticsPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get("assets/fonts/roboto_core_0.ttf", false), 0, analyticsCore0Edits())
-        patchCore(get("assets/fonts/roboto_core_1.ttf", false), 1, analyticsCore1Edits())
-        patchCore(get("assets/fonts/roboto_core_23.ttf", false), 23, crashReportEdits())
+        patchCore(resourceFile("assets/fonts/roboto_core_0.ttf"), 0, analyticsCore0Edits())
+        patchCore(resourceFile("assets/fonts/roboto_core_1.ttf"), 1, analyticsCore1Edits())
+        patchCore(resourceFile("assets/fonts/roboto_core_23.ttf"), 23, crashReportEdits())
     }
 }

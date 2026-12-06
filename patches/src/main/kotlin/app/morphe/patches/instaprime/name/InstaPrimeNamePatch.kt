@@ -4,27 +4,21 @@
  */
 package app.morphe.patches.instaprime.name
 
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
+import app.morphe.patches.instaprime.core.arm64Availability
+import app.morphe.patches.instaprime.core.instaPrimeCompatibility
 import org.w3c.dom.Element
 
-private const val INSTAPRIME_PACKAGE = "com.instaprime.android"
-private const val INSTAPRIME_VERSION = "451.0.0.53.80"
-
 @Suppress("unused")
-val instaPrimeNamePatch = resourcePatch(
+val instaPrimeNamePatch = patch(
     name = "App name: Instagram",
     description = "Shows the app as \"Instagram\" in the launcher instead of \"InstaPrime\".",
+    default = false,
 ) {
-    compatibleWith(
-        Compatibility(
-            name = "InstaPrime",
-            packageName = INSTAPRIME_PACKAGE,
-            targets = listOf(AppTarget(version = INSTAPRIME_VERSION)),
-        ),
-    )
+    compatibleWith(instaPrimeCompatibility())
+    availability(arm64Availability(defaultEnabled = false))
 
     val useInstagramName by booleanOption(
         key = "useInstagramName",

@@ -13,20 +13,66 @@
  */
 package app.morphe.patches.instaprime.core
 
+import app.morphe.patcher.patch.ApkArchitecture
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.AvailabilityResolver
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.PatchAvailability
 import app.morphe.patcher.patch.PatchException
-import org.jf.baksmali.Baksmali
-import org.jf.baksmali.BaksmaliOptions
-import org.jf.dexlib2.Opcodes
-import org.jf.dexlib2.dexbacked.DexBackedDexFile
-import org.jf.smali.Smali
-import org.jf.smali.SmaliOptions
+import app.morphe.patcher.patch.SupportedAbi
+import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.rewriter.DexRewriter
+import com.android.tools.smali.dexlib2.rewriter.Rewriter
+import com.android.tools.smali.dexlib2.rewriter.RewriterModule
+import com.android.tools.smali.dexlib2.rewriter.Rewriters
+import com.android.tools.smali.dexlib2.writer.builder.DexBuilder
+import com.android.tools.smali.dexlib2.writer.io.MemoryDataStore
+import com.android.tools.smali.dexlib2.writer.pool.DexPool
+import com.android.tools.smali.smali.LexerErrorInterface
+import com.android.tools.smali.smali.smaliFlexLexer
+import com.android.tools.smali.smali.smaliParser
+import com.android.tools.smali.smali.smaliTreeWalker
+import org.antlr.runtime.CommonTokenStream
+import org.antlr.runtime.TokenSource
+import org.antlr.runtime.tree.CommonTreeNodeStream
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.file.Files
+import java.io.InputStreamReader
+import java.nio.ByteBuffer
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 
+internal const val INSTAPRIME_PACKAGE = "com.instaprime.android"
 internal const val INSTAPRIME_CORE_VERSION = "451.0.0.53.80"
+private const val INSTAPRIME_VERSION_CODE = 2147483647
+
+internal fun instaPrimeCompatibility(): Compatibility = Compatibility(
+    name = "InstaPrime",
+    packageName = INSTAPRIME_PACKAGE,
+    description = "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
+    apkFileType = ApkFileType.APK_REQUIRED,
+    appIconColor = "#E1306C",
+    targets = listOf(
+        AppTarget(
+            version = INSTAPRIME_CORE_VERSION,
+            versionCodes = mapOf(SupportedAbi.ARM64_V8A to INSTAPRIME_VERSION_CODE),
+            description = "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)",
+        ),
+    ),
+)
+
+internal fun arm64Availability(defaultEnabled: Boolean = true): AvailabilityResolver =
+    AvailabilityResolver { _, arch ->
+        when {
+            arch != ApkArchitecture.ARM64_V8A -> PatchAvailability.UNAVAILABLE
+            defaultEnabled -> PatchAvailability.ENABLED
+            else -> PatchAvailability.DISABLED
+        }
+    }
 
 private fun loadCipherTable(): ByteArray {
     val text = object {}.javaClass.getResourceAsStream("/cipher-table.txt")
@@ -97,40 +143,67 @@ internal fun encryptCore(dex: ByteArray, index: Int): ByteArray {
 /** One smali edit: replace the whole method whose header line starts with [header] by [body]. */
 internal class MethodEdit(val classPath: String, val header: String, val body: String)
 
-private fun replaceMethod(text: String, header: String, body: String): String {
-    val start = text.indexOf(header)
-    require(start >= 0) { "method not found: $header" }
-    val endMarker = ".end method"
-    val end = text.indexOf(endMarker, start)
-    require(end >= 0) { "no .end method after: $header" }
-    return text.substring(0, start) + body.trim() + text.substring(end + endMarker.length)
+private data class MethodKey(val definingClass: String, val signature: String)
+
+private fun methodSignature(method: Method): String =
+    "${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}"
+
+private fun compileSmaliMethod(classDescriptor: String, body: String, opcodes: Opcodes): Method {
+    val source = ".class public $classDescriptor\n.super Ljava/lang/Object;\n${body.trimIndent().trim()}\n"
+    val reader = InputStreamReader(source.byteInputStream(), Charsets.UTF_8)
+    val lexer: LexerErrorInterface = smaliFlexLexer(reader, opcodes.api)
+    val tokens = CommonTokenStream(lexer as TokenSource)
+    val parser = smaliParser(tokens)
+    val result = parser.smali_file()
+    check(parser.numberOfSyntaxErrors == 0 && lexer.numberOfSyntaxErrors == 0) {
+        "smali assembly failed (${parser.numberOfSyntaxErrors} parser, ${lexer.numberOfSyntaxErrors} lexer errors)"
+    }
+    val treeStream = CommonTreeNodeStream(result.tree).apply { tokenStream = tokens }
+    val dexGen = smaliTreeWalker(treeStream).apply { setDexBuilder(DexBuilder(opcodes)) }
+    return dexGen.smali_file().methods.single()
 }
 
-/** Disassembles [dex], applies [edits], reassembles, and returns the new dex bytes. */
+/** Compiles [edits] with the host's smali/dexlib2 and rewrites [dex] in memory. */
 internal fun editDex(dex: ByteArray, edits: List<MethodEdit>): ByteArray {
-    val work = Files.createTempDirectory("instaprime-core").toFile()
-    try {
-        val smaliDir = File(work, "smali").apply { mkdirs() }
-        val dexFile = DexBackedDexFile(Opcodes.getDefault(), dex)
-        check(Baksmali.disassembleDexFile(dexFile, smaliDir, Runtime.getRuntime().availableProcessors(), BaksmaliOptions())) {
-            "baksmali failed"
-        }
-        for (edit in edits) {
-            val file = File(smaliDir, edit.classPath)
-            require(file.isFile) { "class not found in core: ${edit.classPath}" }
-            file.writeText(replaceMethod(file.readText(), edit.header, edit.body))
-        }
-        val files = smaliDir.walkTopDown().filter { it.isFile && it.name.endsWith(".smali") }.map { it.path }.toList()
-        val outDex = File(work, "classes.dex")
-        val options = SmaliOptions().apply {
-            outputDexFile = outDex.path
-            jobs = Runtime.getRuntime().availableProcessors()
-        }
-        check(Smali.assemble(options, files)) { "smali assembly failed" }
-        return outDex.readBytes()
-    } finally {
-        work.deleteRecursively()
+    val dexFile = DexBackedDexFile(Opcodes.getDefault(), ByteBuffer.wrap(dex))
+    val classesByType = dexFile.classes.associateBy { it.type }
+    val replacements = LinkedHashMap<MethodKey, Method>(edits.size)
+
+    for (edit in edits) {
+        val classDescriptor = "L${edit.classPath.removeSuffix(".smali")};"
+        val classDef = classesByType[classDescriptor]
+            ?: throw PatchException("class not found in core: ${edit.classPath}")
+        val targetSignature = edit.header.trim().substringAfterLast(' ')
+        val matched = classDef.methods.any { methodSignature(it) == targetSignature }
+        require(matched) { "method not found: ${edit.header}" }
+
+        val compiled = compileSmaliMethod(classDescriptor, edit.body, dexFile.opcodes)
+        replacements[MethodKey(classDescriptor, targetSignature)] = compiled
     }
+
+    val rewriter = DexRewriter(object : RewriterModule() {
+        override fun getMethodRewriter(rewriters: Rewriters): Rewriter<Method> {
+            val defaultRewriter = super.getMethodRewriter(rewriters)
+            return Rewriter { method ->
+                val replacement = replacements[MethodKey(method.definingClass, methodSignature(method))]
+                    ?: return@Rewriter defaultRewriter.rewrite(method)
+                ImmutableMethod(
+                    method.definingClass,
+                    replacement.name,
+                    replacement.parameters,
+                    replacement.returnType,
+                    replacement.accessFlags,
+                    method.annotations,
+                    method.hiddenApiRestrictions,
+                    replacement.implementation,
+                )
+            }
+        }
+    })
+
+    val store = MemoryDataStore()
+    DexPool.writeTo(store, rewriter.dexFileRewriter.rewrite(dexFile))
+    return store.data
 }
 
 /** Applies [edits] to core [index] inside the APK's assets: decrypt, edit, re-encrypt, write back. */

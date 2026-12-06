@@ -4,26 +4,21 @@
  */
 package app.morphe.patches.instaprime.updatecheck
 
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patches.instaprime.core.INSTAPRIME_CORE_VERSION
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
+import app.morphe.patches.instaprime.core.arm64Availability
+import app.morphe.patches.instaprime.core.instaPrimeCompatibility
 import app.morphe.patches.instaprime.core.patchCore
 import app.morphe.patches.instaprime.core.updateCheckEdits
 
 @Suppress("unused")
-val instaPrimeUpdateCheckPatch = resourcePatch(
+val instaPrimeUpdateCheckPatch = patch(
     name = "Disable update check",
     description = "Stops InstaPrime's update check, so no update dialog or forced update is shown.",
 ) {
-    compatibleWith(
-        Compatibility(
-            name = "InstaPrime",
-            packageName = "com.instaprime.android",
-            targets = listOf(AppTarget(version = INSTAPRIME_CORE_VERSION)),
-        ),
-    )
+    compatibleWith(instaPrimeCompatibility())
+    availability(arm64Availability())
 
     val enabled by booleanOption(
         key = "disableUpdateCheck",
@@ -35,6 +30,6 @@ val instaPrimeUpdateCheckPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get("assets/fonts/roboto_core_23.ttf", false), 23, updateCheckEdits())
+        patchCore(resourceFile("assets/fonts/roboto_core_23.ttf"), 23, updateCheckEdits())
     }
 }

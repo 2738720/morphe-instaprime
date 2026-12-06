@@ -4,28 +4,23 @@
  */
 package app.morphe.patches.instaprime.premium
 
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patches.instaprime.core.INSTAPRIME_CORE_VERSION
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
+import app.morphe.patches.instaprime.core.arm64Availability
+import app.morphe.patches.instaprime.core.instaPrimeCompatibility
 import app.morphe.patches.instaprime.core.patchCore
 import app.morphe.patches.instaprime.core.premiumEdits
 
 private const val CORE_23 = "assets/fonts/roboto_core_23.ttf"
 
 @Suppress("unused")
-val instaPrimePremiumPatch = resourcePatch(
+val instaPrimePremiumPatch = patch(
     name = "Unlock Premium",
     description = "Unlocks InstaPrime Premium locally (unlimited, shown as valid until 2099).",
 ) {
-    compatibleWith(
-        Compatibility(
-            name = "InstaPrime",
-            packageName = "com.instaprime.android",
-            targets = listOf(AppTarget(version = INSTAPRIME_CORE_VERSION)),
-        ),
-    )
+    compatibleWith(instaPrimeCompatibility())
+    availability(arm64Availability())
 
     val enabled by booleanOption(
         key = "unlockPremium",
@@ -37,6 +32,6 @@ val instaPrimePremiumPatch = resourcePatch(
 
     execute {
         if (enabled != true) return@execute
-        patchCore(get(CORE_23, false), 23, premiumEdits())
+        patchCore(resourceFile(CORE_23), 23, premiumEdits())
     }
 }

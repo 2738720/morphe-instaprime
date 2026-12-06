@@ -11,7 +11,7 @@
         {
           "packageName": "com.instaprime.android",
           "name": "InstaPrime",
-          "description": null,
+          "description": "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
           "apkFileType": "APK_REQUIRED",
           "appIconColor": "#E1306C",
           "signatures": null,
@@ -19,10 +19,12 @@
           "targets": [
             {
               "version": "451.0.0.53.80",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2147483647
+              },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
+              "description": "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)"
             }
           ]
         }
@@ -38,7 +40,7 @@
         {
           "packageName": "com.instaprime.android",
           "name": "InstaPrime",
-          "description": null,
+          "description": "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
           "apkFileType": "APK_REQUIRED",
           "appIconColor": "#E1306C",
           "signatures": null,
@@ -46,10 +48,12 @@
           "targets": [
             {
               "version": "451.0.0.53.80",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2147483647
+              },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
+              "description": "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)"
             }
           ]
         }
@@ -65,7 +69,7 @@
         {
           "packageName": "com.instaprime.android",
           "name": "InstaPrime",
-          "description": null,
+          "description": "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
           "apkFileType": "APK_REQUIRED",
           "appIconColor": "#E1306C",
           "signatures": null,
@@ -73,10 +77,12 @@
           "targets": [
             {
               "version": "451.0.0.53.80",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2147483647
+              },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
+              "description": "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)"
             }
           ]
         }
@@ -92,7 +98,7 @@
         {
           "packageName": "com.instaprime.android",
           "name": "InstaPrime",
-          "description": null,
+          "description": "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
           "apkFileType": "APK_REQUIRED",
           "appIconColor": "#E1306C",
           "signatures": null,
@@ -100,10 +106,12 @@
           "targets": [
             {
               "version": "451.0.0.53.80",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2147483647
+              },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
+              "description": "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)"
             }
           ]
         }
@@ -119,7 +127,7 @@
         {
           "packageName": "com.instaprime.android",
           "name": "InstaPrime",
-          "description": null,
+          "description": "Requires the arm64-v8a InstaPrime V8.1 Clone APK (SHA-256: 1226331FC74FFDCCC21A5C62F2E65A16F9B3B14A2C4CAEA514E32FF94AD4D97D). Do NOT use the 32-bit armeabi-v7a Uptodown build.",
           "apkFileType": "APK_REQUIRED",
           "appIconColor": "#E1306C",
           "signatures": null,
@@ -127,10 +135,12 @@
           "targets": [
             {
               "version": "451.0.0.53.80",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2147483647
+              },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
+              "description": "arm64-v8a InstaPrime V8.1 Clone only (not 32-bit Uptodown)"
             }
           ]
         }
